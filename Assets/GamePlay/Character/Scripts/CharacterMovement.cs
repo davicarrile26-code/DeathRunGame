@@ -1,20 +1,13 @@
 using UnityEngine;
-<<<<<<< HEAD
 using UnityEngine.UI;
-=======
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
 
 [RequireComponent(typeof(CharacterController))]
 public class CharacterMovement : MonoBehaviour
 {
     public CharacterController characterController;
     [SerializeField] private Joystick _joystick;
-<<<<<<< HEAD
-    [SerializeField] private Button  _buttonJump;
-
-=======
+    [SerializeField] private Button _buttonJump;
     [SerializeField] private CameraRotationHandler cameraRotation;
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
 
     [Header("GroundChecker Settings")]
     [SerializeField] private LayerMask _gorundMask;
@@ -27,119 +20,106 @@ public class CharacterMovement : MonoBehaviour
     [SerializeField] private float jumpHeight = 3f;
 
     [Header("Accelerate")]
-    [SerializeField] private float _acceleration = .5f;
-    [SerializeField] private float _deceleration = -.5f;
+    [SerializeField] private float _acceleration = 0.5f;
+    [SerializeField] private float _deceleration = 0.5f;
     [SerializeField] private float _maxSpeed;
 
     [Header("Speedometr")]
-    [SerializeField] private Speedometer speedometer; 
+    [SerializeField] private Speedometer speedometer;
 
-    private float  _velocity;
+    private float _velocity;
     private bool _isGrounded;
     private Vector3 _moveDirection;
     private float startSpeed;
-
-<<<<<<< HEAD
     private Animator anim;
 
-    private void Awake() 
+    private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         anim = GetComponent<Animator>();
-=======
-    private void Awake() 
-    {
-        characterController = GetComponent<CharacterController>();
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
         startSpeed = _speed;
     }
 
-    private void FixedUpdate() 
+    private void FixedUpdate()
     {
-<<<<<<< HEAD
-        _isGrounded = Physics.CheckSphere(_groundCheckerPivot.position, _checkGroundRadius, _gorundMask);
-        
-        if(_velocity < 0 && _isGrounded)
+        if (_groundCheckerPivot != null)
         {
-            _velocity = -2f;
-=======
-        if(_velocity < 0)
-        {
-            _isGrounded = Physics.CheckSphere(_groundCheckerPivot.position, _checkGroundRadius, _gorundMask);
-            
-            if(_isGrounded)
-            {
-                _velocity = -2f;
-            }
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
+            _isGrounded = Physics.CheckSphere(
+                _groundCheckerPivot.position,
+                _checkGroundRadius,
+                _gorundMask);
         }
-    
+        else if (characterController != null)
+        {
+            _isGrounded = characterController.isGrounded;
+        }
+
+        if (_velocity < 0f && _isGrounded)
+            _velocity = -2f;
+
         Move(_moveDirection);
         DoGravity();
     }
-    
+
     private void Update()
     {
-        _moveDirection = transform.right * _joystick.Horizontal + transform.forward * _joystick.Vertical;
-<<<<<<< HEAD
+        if (_joystick != null)
+        {
+            _moveDirection = transform.right * _joystick.Horizontal +
+                             transform.forward * _joystick.Vertical;
+        }
+
         DoAnimate(_moveDirection);
-        
-        bool isSpaceHold = Input.GetKey(KeyCode.Space);
 
-        //TODO: Create JumpButton
-        //bool isButtonHold = (_buttonJump);        
-        if(_isGrounded && isSpaceHold)
+        bool isSpaceHold = Input.GetKey(KeyCode.Space);
+        if (_isGrounded && isSpaceHold)
         {
             Jump();
-          // _buttonJump.onClick.AddListener(Jump);
-=======
-        
-        bool isSpaceHold = Input.GetKey(KeyCode.Space);
-
-        if(_isGrounded && isSpaceHold)
-        {
-            Jump();
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
         }
-        else if(!_isGrounded && isSpaceHold && _moveDirection.z != 0)
+        else if (!_isGrounded && isSpaceHold && _moveDirection.z != 0f)
         {
-            if(_maxSpeed > _speed)
+            if (_maxSpeed > _speed)
                 _speed = Mathf.Lerp(_speed, _maxSpeed, _acceleration * Time.deltaTime);
-            speedometer?.GetTargetVelocity(_speed);
+
+            if (speedometer != null)
+                speedometer.GetTargetVelocity(_speed);
         }
-        else if(!isSpaceHold)
+        else if (!isSpaceHold)
         {
-            if(_speed > startSpeed)
-                _speed = Mathf.Lerp(_speed, startSpeed, _deceleration * Time.deltaTime);
-            speedometer?.GetTargetVelocity(_speed);
+            if (_speed > startSpeed)
+                _speed = Mathf.Lerp(
+                    _speed, startSpeed, Mathf.Abs(_deceleration) * Time.deltaTime);
+
+            if (speedometer != null)
+                speedometer.GetTargetVelocity(_speed);
         }
     }
 
     private void Jump()
     {
-        _velocity = Mathf.Sqrt(jumpHeight * -2 * _gravity);
+        _velocity = Mathf.Sqrt(jumpHeight * -2f * _gravity);
     }
 
     private void Move(Vector3 direction)
     {
-        characterController.Move(direction * _speed * Time.fixedDeltaTime);
+        if (characterController != null)
+            characterController.Move(direction * _speed * Time.fixedDeltaTime);
     }
 
     private void DoGravity()
     {
         _velocity += _gravity * Time.fixedDeltaTime;
 
-        characterController.Move(Vector3.up * _velocity * Time.fixedDeltaTime); 
+        if (characterController != null)
+            characterController.Move(Vector3.up * _velocity * Time.fixedDeltaTime);
     }
-<<<<<<< HEAD
 
     private void DoAnimate(Vector3 move)
     {
-        float speed = Mathf.Max(Mathf.Abs(move.x), Mathf.Abs(move.z));
+        if (anim == null)
+            return;
 
+        float speed = Mathf.Max(Mathf.Abs(move.x), Mathf.Abs(move.z));
         anim.SetFloat("Speed", speed);
-        // anim.SetFloat("Speed", Mathf.Abs(move.z) > 0 ? Mathf.Abs(move.z) : Mathf.Abs(move.x) > 0 ? Mathf.Abs(move.x) : 0);
     }
-=======
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
 }
