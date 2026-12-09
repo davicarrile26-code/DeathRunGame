@@ -98,89 +98,93 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
 
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080f, 1920f);
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
     }
 
     private void BuildLoginPanel()
     {
-        _loginPanel = CreatePanel("LocalLoginPanel", new Vector2(900f, 920f), true);
+        _loginPanel = CreatePanel("LocalLoginPanel", new Vector2(820f, 740f), true);
 
-        CreateText(_loginPanel, "DEATHRUN", new Vector2(820f, 90f),
-            new Vector2(0f, 340f), 64, Color.white, TextAnchor.MiddleCenter);
+        CreateText(_loginPanel, "DEATHRUN", new Vector2(760f, 75f),
+            new Vector2(0f, 255f), 56, Color.white, TextAnchor.MiddleCenter);
         CreateText(_loginPanel,
             LocalIdentityStore.HasAccount
                 ? "Entre com seu perfil salvo neste aparelho"
                 : "Crie seu perfil local para jogar",
-            new Vector2(820f, 70f), new Vector2(0f, 255f),
-            27, new Color(0.82f, 0.84f, 0.88f), TextAnchor.MiddleCenter);
+            new Vector2(760f, 60f), new Vector2(0f, 180f),
+            24, new Color(0.82f, 0.84f, 0.88f), TextAnchor.MiddleCenter);
 
         _nicknameInput = CreateInputField(
-            _loginPanel, "Nickname", new Vector2(720f, 90f),
-            new Vector2(0f, 130f), InputField.ContentType.Standard, 16);
+            _loginPanel, "Nickname", new Vector2(620f, 78f),
+            new Vector2(0f, 75f), InputField.ContentType.Standard, 16);
         _passwordInput = CreateInputField(
-            _loginPanel, "Senha", new Vector2(720f, 90f),
-            new Vector2(0f, 15f), InputField.ContentType.Password, 64);
+            _loginPanel, "Senha", new Vector2(620f, 78f),
+            new Vector2(0f, -25f), InputField.ContentType.Password, 64);
 
         if (LocalIdentityStore.HasAccount)
         {
             _nicknameInput.text = LocalIdentityStore.SavedNickname;
-            CreateButton(_loginPanel, "ENTRAR", new Vector2(720f, 90f),
-                new Vector2(0f, -130f), Login, true);
+            CreateButton(_loginPanel, "ENTRAR", new Vector2(620f, 82f),
+                new Vector2(0f, -145f), Login, true);
         }
         else
         {
-            CreateButton(_loginPanel, "CRIAR PERFIL LOCAL", new Vector2(720f, 90f),
-                new Vector2(0f, -130f), Register, true);
+            CreateButton(_loginPanel, "CRIAR PERFIL LOCAL", new Vector2(620f, 82f),
+                new Vector2(0f, -145f), Register, true);
         }
 
         _loginMessage = CreateText(_loginPanel,
             "Seu cadastro fica salvo somente neste aparelho.",
-            new Vector2(780f, 100f), new Vector2(0f, -265f),
-            22, new Color(0.75f, 0.77f, 0.82f), TextAnchor.MiddleCenter);
+            new Vector2(760f, 75f), new Vector2(0f, -260f),
+            21, new Color(0.75f, 0.77f, 0.82f), TextAnchor.MiddleCenter);
     }
 
     private void BuildLobbyPanel()
     {
-        _lobbyPanel = CreatePanel("LanLobbyPanel", new Vector2(940f, 1500f), true);
+        _lobbyPanel = CreatePanel("LanLobbyPanel", new Vector2(1580f, 940f), true);
         _lobbyPanel.gameObject.SetActive(false);
 
-        CreateText(_lobbyPanel, "MULTIPLAYER LOCAL", new Vector2(880f, 90f),
-            new Vector2(0f, 680f), 48, Color.white, TextAnchor.MiddleCenter);
+        CreateText(_lobbyPanel, "MULTIPLAYER LOCAL", new Vector2(1450f, 75f),
+            new Vector2(0f, 400f), 46, Color.white, TextAnchor.MiddleCenter);
         CreateText(_lobbyPanel,
-            "Crie uma sala ou entre usando o IP de alguem na mesma rede Wi-Fi.",
-            new Vector2(840f, 90f), new Vector2(0f, 600f),
+            "Crie uma sala ou entre com alguem conectado a mesma rede Wi-Fi.",
+            new Vector2(1400f, 60f), new Vector2(0f, 335f),
             22, new Color(0.82f, 0.84f, 0.88f), TextAnchor.MiddleCenter);
 
         _roomNameInput = CreateInputField(
-            _lobbyPanel, "Nome da sala", new Vector2(760f, 82f),
-            new Vector2(0f, 485f), InputField.ContentType.Standard, 24);
+            _lobbyPanel, "Nome da sala", new Vector2(630f, 76f),
+            new Vector2(-360f, 220f), InputField.ContentType.Standard, 24);
         _roomNameInput.text = "Sala de " + (CurrentNickname ?? "Jogador");
 
-        CreateButton(_lobbyPanel, "CRIAR SALA (HOST)", new Vector2(760f, 82f),
-            new Vector2(0f, 380f), CreateHost, true);
-        CreateButton(_lobbyPanel, "PROCURAR SALAS NA REDE", new Vector2(760f, 82f),
-            new Vector2(0f, 280f), SearchRooms, false);
+        CreateButton(_lobbyPanel, "CRIAR SALA (HOST)", new Vector2(630f, 76f),
+            new Vector2(-360f, 125f), CreateHost, true);
+        CreateButton(_lobbyPanel, "PROCURAR SALAS NA REDE", new Vector2(630f, 76f),
+            new Vector2(-360f, 30f), SearchRooms, false);
+        CreateText(_lobbyPanel,
+            "O host vera o IP local ao criar a sala. Se a busca falhar, use o IP manual.",
+            new Vector2(650f, 100f), new Vector2(-360f, -100f),
+            22, new Color(0.72f, 0.75f, 0.8f), TextAnchor.MiddleCenter);
 
-        CreateText(_lobbyPanel, "SALAS ENCONTRADAS", new Vector2(760f, 55f),
-            new Vector2(0f, 205f), 25, Color.white, TextAnchor.MiddleLeft);
+        CreateText(_lobbyPanel, "SALAS ENCONTRADAS", new Vector2(680f, 55f),
+            new Vector2(390f, 275f), 25, Color.white, TextAnchor.MiddleLeft);
 
         _ipInput = CreateInputField(
             _lobbyPanel, "IP local do host (ex.: 192.168.0.10)",
-            new Vector2(760f, 82f), new Vector2(0f, -235f),
+            new Vector2(670f, 76f), new Vector2(390f, -170f),
             InputField.ContentType.Standard, 48);
 
-        CreateButton(_lobbyPanel, "CONECTAR PELO IP", new Vector2(760f, 82f),
-            new Vector2(0f, -335f), JoinByIp, true);
+        CreateButton(_lobbyPanel, "CONECTAR PELO IP", new Vector2(670f, 76f),
+            new Vector2(390f, -260f), JoinByIp, true);
 
         _statusLabel = CreateText(_lobbyPanel, "Desconectado",
-            new Vector2(820f, 115f), new Vector2(0f, -445f),
+            new Vector2(1360f, 70f), new Vector2(0f, -355f),
             22, new Color(1f, 0.76f, 0.35f), TextAnchor.MiddleCenter);
 
-        CreateButton(_lobbyPanel, "DESCONECTAR", new Vector2(350f, 75f),
-            new Vector2(-195f, -590f), Disconnect, false);
-        CreateButton(_lobbyPanel, "FECHAR", new Vector2(350f, 75f),
-            new Vector2(195f, -590f), CloseLobby, false);
+        CreateButton(_lobbyPanel, "DESCONECTAR", new Vector2(350f, 68f),
+            new Vector2(-350f, -420f), Disconnect, false);
+        CreateButton(_lobbyPanel, "FECHAR", new Vector2(350f, 68f),
+            new Vector2(350f, -420f), CloseLobby, false);
     }
 
     private void BuildFloatingControls()
@@ -424,8 +428,8 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
             LanRoomInfo room = rooms[i];
             GameObject roomButton = CreateButton(
                 _lobbyPanel, room.DisplayName,
-                new Vector2(760f, 68f),
-                new Vector2(0f, 125f - i * 78f),
+                new Vector2(670f, 68f),
+                new Vector2(390f, 190f - i * 78f),
                 () => _network.Join(room.ipAddress, CurrentNickname),
                 false);
             _roomButtons.Add(roomButton);
@@ -447,8 +451,8 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(760f, 65f);
-        rect.anchoredPosition = new Vector2(0f, 115f);
+        rect.sizeDelta = new Vector2(670f, 65f);
+        rect.anchoredPosition = new Vector2(390f, 190f);
 
         Text text = hintObject.GetComponent<Text>();
         text.font = _font;
