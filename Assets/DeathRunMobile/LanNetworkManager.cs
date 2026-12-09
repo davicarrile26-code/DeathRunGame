@@ -214,6 +214,7 @@ public sealed class LanNetworkManager : MonoBehaviour
         }
 
         _running = true;
+        SceneManager.sceneLoaded += OnSceneLoaded;
         _statusMessage = "Conectando a " + ipAddress.Trim() + "...";
 
         string targetAddress = ipAddress.Trim();
