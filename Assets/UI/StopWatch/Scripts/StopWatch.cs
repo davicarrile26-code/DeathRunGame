@@ -1,64 +1,40 @@
-<<<<<<< HEAD
 using TMPro;
 using UnityEngine;
 
 public class StopWatch : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI _label;
-    
-    public bool isActive;
 
-    public string TimerString { get; private set;}
-    public float deltaTime {get; private set;}
-    
-    private void Start() 
+    public bool isActive;
+    public string TimerString { get; private set; }
+    public float deltaTime { get; private set; }
+
+    private void Start()
     {
         TimerString = string.Format("{0:00}:{1:00}:{2:000}", 0, 0, 0);
-        _label.text = TimerString;
+        if (_label != null)
+            _label.text = TimerString;
     }
 
-    void Update()
+    private void Update()
     {
-        if(isActive)
-        {
-            deltaTime += Time.deltaTime;
-            UpdateTimerText(deltaTime);
-        }
-    }
+        if (!isActive)
+            return;
 
-    private void UpdateTimerText(float timeInSeconds)
-    {
-        int minutes = Mathf.FloorToInt(timeInSeconds / 60);
-        int seconds = Mathf.FloorToInt(timeInSeconds % 60);
-        int milliseconds = Mathf.FloorToInt((timeInSeconds * 1000) % 1000);
-
-        TimerString = string.Format("{0:00}:{1:00}:{2:000}", minutes, seconds, milliseconds);
-        _label.text = TimerString;
-    }
-}
-=======
-using TMPro;
-using UnityEngine;
-
-public class StopWatch : MonoBehaviour
-{
-    [SerializeField] private TextMeshProUGUI _label;
-    private float deltaTime;
-
-    void Update()
-    {
         deltaTime += Time.deltaTime;
         UpdateTimerText(deltaTime);
     }
 
     private void UpdateTimerText(float timeInSeconds)
     {
-        int minutes = Mathf.FloorToInt(timeInSeconds / 60);
-        int seconds = Mathf.FloorToInt(timeInSeconds % 60);
-        int milliseconds = Mathf.FloorToInt((timeInSeconds * 1000) % 1000);
+        int minutes = Mathf.FloorToInt(timeInSeconds / 60f);
+        int seconds = Mathf.FloorToInt(timeInSeconds % 60f);
+        int milliseconds = Mathf.FloorToInt((timeInSeconds * 1000f) % 1000f);
 
-        string timerString = string.Format("{0:00}:{1:00}:{2:000}", minutes, seconds, milliseconds);
-        _label.text = timerString;
+        TimerString = string.Format(
+            "{0:00}:{1:00}:{2:000}", minutes, seconds, milliseconds);
+
+        if (_label != null)
+            _label.text = TimerString;
     }
 }
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
