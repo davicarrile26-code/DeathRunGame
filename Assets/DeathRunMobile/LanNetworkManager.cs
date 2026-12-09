@@ -102,6 +102,7 @@ public sealed class LanNetworkManager : MonoBehaviour
     {
         public GameObject Root;
         public Transform NameLabel;
+        public Vector3 PositionOffset;
     }
 
     private void Awake()
@@ -126,6 +127,12 @@ public sealed class LanNetworkManager : MonoBehaviour
         {
             _nextStateSend = Time.time + StateSendInterval;
             SendLocalPlayerState();
+        }
+
+        if (!IsOnline && _avatars.Count > 0)
+        {
+            _remoteStates.Clear();
+            ClearAvatars();
         }
 
         UpdateRemoteAvatars();
@@ -458,6 +465,7 @@ public sealed class LanNetworkManager : MonoBehaviour
         {
             _isConnected = false;
             _running = false;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
             try { if (client != null) client.Close(); } catch { }
             _client = null;
             _clientWriter = null;
@@ -579,7 +587,8 @@ public sealed class LanNetworkManager : MonoBehaviour
 
             if (avatar.Root != null)
             {
-                Vector3 targetPosition = new Vector3(state.x, state.y, state.z);
+                Vector3 targetPosition = new Vector3(state.x, state.y, state.z) +
+                                         avatar.PositionOffset;
                 Quaternion targetRotation = Quaternion.Euler(state.rx, state.ry, state.rz);
                 avatar.Root.transform.position = Vector3.Lerp(
                     avatar.Root.transform.position, targetPosition, Time.deltaTime * 14f);
@@ -612,6 +621,7 @@ public sealed class LanNetworkManager : MonoBehaviour
     private RemoteAvatar CreateRemoteAvatar(string nickname)
     {
         GameObject root = null;
+        Vector3 positionOffset = Vector3.zero;
         GameObject player = FindLocalPlayer();
 
         if (player != null)
@@ -640,6 +650,7 @@ public sealed class LanNetworkManager : MonoBehaviour
             root = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             root.name = "RemotePlayer_" + nickname;
             root.transform.localScale = new Vector3(0.7f, 1f, 0.7f);
+            positionOffset = Vector3.up;
             Collider collider = root.GetComponent<Collider>();
             if (collider != null)
                 collider.enabled = false;
@@ -659,7 +670,8 @@ public sealed class LanNetworkManager : MonoBehaviour
 
         return new RemoteAvatar {
             Root = root,
-            NameLabel = labelObject.transform
+            NameLabel = labelObject.transform,
+            PositionOffset = positionOffset
         };
     }
 
