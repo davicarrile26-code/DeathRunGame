@@ -1,0 +1,95 @@
+name: Build and sign DeathRunGame APK
+
+on:
+  push:
+    branches:
+      - Backup
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deathrungame-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build signed Android APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout project (including Git LFS assets)
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+
+      - name: Check Unity license and signing secrets
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${UNITY_LICENSE}" && -z "${UNITY_SERIAL}" ]]; then
+            echo "::error::Unity license missing. Add UNITY_LICENSE (Personal) or UNITY_SERIAL (Professional) in repository Actions secrets."
+            exit 1
+          fi
+          if [[ -z "${UNITY_EMAIL}" || -z "${UNITY_PASSWORD}" ]]; then
+            echo "::error::Add UNITY_EMAIL and UNITY_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" || -z "${ANDROID_KEYSTORE_PASS}" || -z "${ANDROID_KEYALIAS_PASS}" ]]; then
+            echo "::error::Signing key missing. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS and ANDROID_KEYALIAS_PASS in repository Actions secrets."
+            exit 1
+          fi
+
+      - name: Build Android APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: Android
+          unityVersion: auto
+          buildName: DeathRunGame
+          androidExportType: androidPackage
+          androidKeystoreName: deathrun-upload.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: deathrun
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+
+      - name: Verify APK output exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find build -type f -name '*.apk' -print -quit)"
+          if [[ -z "${APK}" ]]; then
+            echo "::error::Unity finished without producing an APK."
+            find build -maxdepth 4 -type f -print || true
+            exit 1
+          fi
+          echo "APK produced: ${APK}"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeathRunGame-Android-APK
+          path: build/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
