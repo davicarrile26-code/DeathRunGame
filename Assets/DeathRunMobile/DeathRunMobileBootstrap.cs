@@ -23,7 +23,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
     private GameObject _lanButton;
     private GameObject _nicknameLabel;
     private readonly List<GameObject> _roomButtons = new List<GameObject>();
-    private string _lastRoomSignature = string.Empty;
+    private string _lastRoomSignature;
     private float _nextRoomRefresh;
     private Font _font;
 
@@ -368,7 +368,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
     {
         _lobbyPanel.gameObject.SetActive(true);
         _lanButton.SetActive(false);
-        _lastRoomSignature = string.Empty;
+        _lastRoomSignature = null;
         RefreshRoomButtons();
     }
 
