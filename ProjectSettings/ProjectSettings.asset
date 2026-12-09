@@ -12,14 +12,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-<<<<<<< HEAD
   companyName: Unsl
-  productName: "Flying movement - \u0411\u0435\u0433\u0438 \u0447\u0442\u043E\u0431\u044B
-    \u0432\u044B\u0436\u0438\u0442\u044C"
-=======
-  companyName: DefaultCompany
-  productName: Test3DInstruments
->>>>>>> 98236c49dfff302f88907e51afced8444c372b7e
+  productName: DeathRunGame
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
