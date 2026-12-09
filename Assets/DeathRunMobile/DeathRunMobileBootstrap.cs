@@ -12,6 +12,8 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
 
     private LanNetworkManager _network;
     private Canvas _canvas;
+    private GameObject _loginBackdrop;
+    private GameObject _lobbyBackdrop;
     private RectTransform _loginPanel;
     private RectTransform _lobbyPanel;
     private InputField _nicknameInput;
@@ -100,6 +102,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
+        _loginBackdrop = CreateBackdrop("LoginBackdrop", new Color(0.015f, 0.02f, 0.03f, 0.82f));
     }
 
     private void BuildLoginPanel()
@@ -142,6 +145,8 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
 
     private void BuildLobbyPanel()
     {
+        _lobbyBackdrop = CreateBackdrop("LobbyBackdrop", new Color(0.015f, 0.02f, 0.03f, 0.78f));
+        _lobbyBackdrop.SetActive(false);
         _lobbyPanel = CreatePanel("LanLobbyPanel", new Vector2(1580f, 940f), true);
         _lobbyPanel.gameObject.SetActive(false);
 
@@ -208,6 +213,23 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
         nameRect.pivot = new Vector2(0f, 1f);
         nameRect.anchoredPosition = new Vector2(28f, -20f);
         _nicknameLabel.SetActive(false);
+    }
+
+    private GameObject CreateBackdrop(string name, Color color)
+    {
+        GameObject backdrop = new GameObject(name, typeof(RectTransform), typeof(Image));
+        backdrop.transform.SetParent(_canvas.transform, false);
+
+        RectTransform rect = backdrop.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        Image image = backdrop.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = true;
+        return backdrop;
     }
 
     private RectTransform CreatePanel(string name, Vector2 size, bool active)
@@ -363,6 +385,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
     private void EnterMainMenu()
     {
         _loginPanel.gameObject.SetActive(false);
+        _loginBackdrop.SetActive(false);
         _lanButton.SetActive(true);
         _nicknameLabel.SetActive(true);
         _nicknameLabel.GetComponent<Text>().text = "JOGADOR: " + CurrentNickname;
@@ -370,6 +393,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
 
     private void OpenLobby()
     {
+        _lobbyBackdrop.SetActive(true);
         _lobbyPanel.gameObject.SetActive(true);
         _lanButton.SetActive(false);
         _lastRoomSignature = null;
@@ -379,6 +403,7 @@ public sealed class DeathRunMobileBootstrap : MonoBehaviour
     private void CloseLobby()
     {
         _lobbyPanel.gameObject.SetActive(false);
+        _lobbyBackdrop.SetActive(false);
         _lanButton.SetActive(true);
     }
 
